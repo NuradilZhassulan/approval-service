@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # SQLite by default; switch to Postgres like this (needs `postgres` profile
+      # below and psycopg2-binary added to requirements):
+      # DATABASE_URL: postgresql+psycopg2://approval:approval@postgres:5432/approval
+      DATABASE_URL: sqlite:////srv/app/data/app.db
+    volumes:
+      - app-data:/srv/app/data
+    restart: unless-stopped
+
+  # Optional Postgres — start with: docker compose --profile postgres up
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: approval
+      POSTGRES_PASSWORD: approval
+      POSTGRES_DB: approval
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+volumes:
+  app-data:
+  pg-data:
